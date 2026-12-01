@@ -283,3 +283,65 @@ svg.chart { display: block; width: 100%; height: auto; }
 
 /* Versión del programa, esquina inferior derecha */
 .app-version { position: fixed; right: 10px; bottom: 6px; z-index: 5; font-size: 12px; color: var(--muted); pointer-events: none; user-select: none; }
+
+/* ==================================================================
+   Fluidez: transiciones suaves en botones y menú,
+   desplazamiento suave a los anclajes y texto mejor suavizado.
+   ================================================================== */
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.btn, .sb-nav a, .logo-item, .tabs a { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.btn:active { transform: translateY(1px); }
+.preview-frame { contain: layout paint; }             /* lo que pasa dentro de la vista previa no recoloca el panel */
+.preview-frame iframe { transform: translateZ(0); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ==================================================================
+   Pantallas grandes (1600 px o más, p. ej. 2560×1440): textos y controles algo mayores,
+   el contenido aprovecha el ancho y la vista previa crece.
+   ================================================================== */
+@media (min-width: 1600px) {
+  body { font-size: 16px; }
+  label, .hint, input[type=file], .btn.small, .legend, .kpi-title, .kpi-cmp { font-size: 14px; }
+  .radio, .sb-who, .sb-kiosk, .sb-out, .stats-range a { font-size: 15px; }
+  .sb-nav a { font-size: 16px; padding: 12px 16px; }
+  .nav-ico { width: 22px; height: 22px; }
+  .sidebar { width: 264px; }
+  .sb-brand b { font-size: 22px; }
+  .app-head h1 { font-size: 28px; }
+  .shell-body .card h2, h2 { font-size: 19px; }
+  h3 { font-size: 16px; }
+  .btn { padding: 10px 18px; }
+  input:not([type=radio]):not([type=checkbox]):not([type=color]):not([type=range]):not([type=file]), textarea, select { padding: 10px 12px; }
+  input[type=color] { height: 42px; }
+  main.app { padding: 32px 40px 64px; }
+  .shell-body .layout { max-width: 1900px; grid-template-columns: minmax(0, 1fr) clamp(380px, 30vw, 760px); gap: 32px; }
+  .shell-body .layout.single { max-width: 1240px; }
+  .shell-body .layout.single:has(#estadisticas) { max-width: 1600px; }
+  .shell-body .card { padding: 26px 30px; }
+  .logo-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .logo-item img { height: 90px; }
+  .img-box img { height: 150px; }
+  .icon-preview { width: 48px; height: 48px; }
+  .icon-video-preview video { width: 300px; }
+  .kpi-val { font-size: 38px; }
+  .switch-track { width: 72px; height: 40px; }
+  .switch-thumb { width: 32px; height: 32px; }
+  .switch input:checked + .switch-track .switch-thumb { transform: translateX(32px); }
+  .preview-frame.live-dirty::after { font-size: 14px; padding: 5px 12px; }
+  .app-version { font-size: 13px; }
+}
+@media (min-width: 2200px) {
+  body { font-size: 17px; }
+  label, .hint, input[type=file], .btn.small, .legend, .kpi-title, .kpi-cmp { font-size: 15px; }
+  .radio, .sb-who, .sb-kiosk, .sb-out { font-size: 16px; }
+  .sb-nav a { font-size: 17px; }
+  .sidebar { width: 288px; }
+  .app-head h1 { font-size: 30px; }
+  .shell-body .card h2, h2 { font-size: 20px; }
+  .shell-body .layout { max-width: 2300px; grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 900px); }
+  .shell-body .layout.single { max-width: 1400px; }
+  .shell-body .layout.single:has(#estadisticas) { max-width: 1800px; }
+}

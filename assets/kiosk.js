@@ -549,7 +549,12 @@
         fr.style.height = (ic.height && ic.height !== 'auto') ? ic.height : '80vh';
         if (isVid) fr.style.aspectRatio = 'auto';
       }
+      // Medidas en píxeles: se guardan para ampliarlas en pantallas grandes (zoomBox)
+      var pxRe = /^\s*(\d+(?:\.\d+)?)px\s*$/, mw = pxRe.exec(box.style.width), mh = pxRe.exec(fr.style.height);
+      if (mw) box.dataset.pxw = mw[1];
+      if (mh) box.dataset.pxh = mh[1];
     }
+    if (ic.type === 'url' || !full) box.dataset.zoom = '1';
     box.appendChild(fr);
     ov.appendChild(box);
 
@@ -568,7 +573,29 @@
       ov.addEventListener('click', function (e) { if (e.target === ov) closeModal('backdrop'); });
     }
     ov.addEventListener('pointerdown', bumpIdle);
+    zoomBox(ov);
     return { ov: ov, fr: fr };
+  }
+
+  /* Pantallas grandes (p. ej. 2560×1440): las ventanas con medidas en píxeles y las páginas web a
+     pantalla completa se amplían en proporción al diseño original (1080 de lado corto), contenido
+     incluido, para que no se vean diminutas. En pantallas de 1080 o menos no cambia nada. */
+  function screenZoom() { return Math.max(1, Math.min(innerWidth, innerHeight) / 1080); }
+  function zoomBox(ov) {
+    var box = ov.querySelector('.box');
+    if (!box || !box.dataset.zoom) return;
+    var k = screenZoom();
+    if (ov.classList.contains('full')) {
+      box.style.zoom = k > 1 ? String(k) : '';
+      box.style.width = k > 1 ? (innerWidth / k) + 'px' : '';
+      box.style.height = k > 1 ? (innerHeight / k) + 'px' : '';
+      return;
+    }
+    var w = parseFloat(box.dataset.pxw) || 0, h = parseFloat(box.dataset.pxh) || 0;
+    if (!w && !h) return;
+    if (w) k = Math.min(k, innerWidth * 0.96 / w);   // sin salirse de la pantalla
+    if (h) k = Math.min(k, innerHeight * 0.80 / h);
+    box.style.zoom = k > 1 ? String(k) : '';
   }
 
   var openedAt = 0, openedIcon = '';
@@ -646,7 +673,10 @@
 
   /* ---------------- Arranque ---------------- */
   var resizeT;
-  window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(fit, 150); });
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () { fit(); document.querySelectorAll('.overlay').forEach(zoomBox); }, 150);
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // Código nuevo en el servidor: la huella «build» cambia y la pantalla se recarga sola (si hay una
